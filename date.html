@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Бидний Болзоо 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comfortaa', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffe6eb 0%, #fff0f5 50%, #f3e8ff 100%);
+      overflow-x: hidden;
+      padding: 20px;
+      color: #5c4048;
+      position: relative;
+    }
+
+    /* Ар талд хөвөх зүрхнүүд */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-bg {
+      position: absolute;
+      bottom: -50px;
+      color: rgba(255, 138, 165, 0.35);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Үндсэн карт */
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 2px solid #ffe0e9;
+      border-radius: 30px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 50px rgba(255, 150, 180, 0.25);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s ease;
+    }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #d65a7e;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #d65a7e;
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #7a5c65;
+      margin-bottom: 25px;
+    }
+
+    /* Товчлуурууд */
+    .btn {
+      background: linear-gradient(135deg, #ff9ab5, #ff7597);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 117, 151, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(255, 117, 151, 0.45);
+    }
+
+    .btn-back {
+      background: transparent;
+      border: none;
+      color: #b08a96;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 20px;
+      text-decoration: underline;
+    }
+
+    /* Огноо, цаг сонгох хэсэг */
+    .input-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #d65a7e;
+      margin-bottom: 8px;
+      padding-left: 8px;
+    }
+
+    input[type="date"], input[type="time"] {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      border: 2px solid #ffd6e0;
+      background: #fff9fb;
+      color: #5c4048;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input[type="date"]:focus, input[type="time"]:focus {
+      border-color: #ff7597;
+    }
+
+    /* Сонголтын картууд */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .options-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .option-card {
+      background: #fff6f8;
+      border: 2px solid #ffe0e9;
+      border-radius: 20px;
+      padding: 18px 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-card:hover {
+      background: #ffe8ef;
+      border-color: #ff9ab5;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(255, 138, 165, 0.2);
+    }
+
+    .option-card .emoji {
+      font-size: 1.8rem;
+    }
+
+    .option-card span {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #5c4048;
+    }
+
+    /* Төгсгөлийн хэсэг */
+    .summary-box {
+      background: #fff6f8;
+      border: 2px dashed #ffb3c6;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: left;
+      margin: 20px 0;
+    }
+
+    .summary-item {
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #ffe4ec;
+      padding-bottom: 6px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .summary-label {
+      color: #9e7682;
+      font-weight: 600;
+    }
+
+    .summary-value {
+      color: #d65a7e;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .big-heart {
+      font-size: 3.5rem;
+      animation: pulse 1.3s infinite;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ар талд хөвөх зүрхнүүд -->
+  <div class="floating-hearts" id="heartsBg"></div>
+
+  <div class="card">
+    <!-- 1. Эхлэх дэлгэц -->
+    <div class="step active" id="step-welcome">
+      <div class="big-heart">💖</div>
+      <h1>Хоёулаа болзох уу?</h1>
+      <p>Чамтай хамт нэгэн хөөрхөн, дулаахан өдрийг өнгөрүүлэхийг хүсэж байна. Доорх товч дээр дараад болзоогоо төлөвлөөрэй! ✨</p>
+      <button class="btn" onclick="goToStep('step-datetime')">Эхлэх 💕</button>
+    </div>
+
+    <!-- 2. Огноо болон цаг сонгох -->
+    <div class="step" id="step-datetime">
+      <h2>Хэзээ уулзах вэ? 🗓️</h2>
+      <div class="input-group">
+        <label>📅 Өдөр сонгох</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="input-group">
+        <label>⏰ Цаг сонгох</label>
+        <input type="time" id="timeInput" value="18:00">
+      </div>
+      <button class="btn" style="margin-top: 10px;" onclick="saveDateTime()">Үргэлжлүүлэх →</button>
+      <br>
+      <button class="btn-back" onclick="goToStep('step-welcome')">← Буцах</button>
+    </div>
+
+    <!-- 3. Хамгийн түрүүнд юу хийх вэ? -->
+    <div class="step" id="step-first">
+      <h2>Хамгийн түрүүнд юу хийх вэ? ✨</h2>
+      <div class="options-grid">
+        <div class="option-card" onclick="selectFirst('Кино үзэх')">
+          <div class="emoji">🎬</div>
+          <span>Кино үзэх</span>
+        </div>
+        <div class="option-card" onclick="selectFirst('Гадуур алхах')">
+          <div class="emoji">🚶‍♂️🚶‍♀️</div>
+          <span>Гадуур алхах</span>
+        </div>
+        <div class="option-card" onclick="selectFirst('Парк орох')">
+          <div class="emoji">🎡</div>
+          <span>Парк орох</span>
+        </div>
+        <div class="option-card" onclick="selectFirst('Хоол идэх')">
+          <div class="emoji">🍝</div>
+          <span>Хоол идэх</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goToStep('step-datetime')">← Буцах</button>
+    </div>
+
+    <!-- 4. Дараа нь юу хийх вэ? -->
+    <div class="step" id="step-second">
+      <h2>Дараа нь юу хийх вэ? 🌸</h2>
+      <div class="options-grid">
+        <div class="option-card" onclick="selectSecond('Цуг гадуур алхах')">
+          <div class="emoji">🌙</div>
+          <span>Цуг гадуур алхах</span>
+        </div>
+        <div class="option-card" onclick="selectSecond('Хоолонд орох')">
+          <div class="emoji">🍽️</div>
+          <span>Хоолонд орох</span>
+        </div>
+        <div class="option-card" onclick="selectSecond('Кофе, дессерт')">
+          <div class="emoji">☕</div>
+          <span>Кофе, дессерт</span>
+        </div>
+        <div class="option-card" onclick="selectSecond('Кино үзэх')">
+          <div class="emoji">🍿</div>
+          <span>Кино үзэх</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goToStep('step-first')">← Буцах</button>
+    </div>
+
+    <!-- 5. Ямар хоол идэх вэ? (Хэрэв хоол сонгосон бол) -->
+    <div class="step" id="step-food">
+      <h2>Ямар хоол идэх вэ? 😋</h2>
+      <div class="options-grid">
+        <div class="option-card" onclick="selectFood('Солонгос хоол')">
+          <div class="emoji">🍜</div>
+          <span>Солонгос хоол</span>
+        </div>
+        <div class="option-card" onclick="selectFood('Итали / Паста, Пицца')">
+          <div class="emoji">🍕</div>
+          <span>Паста & Пицца</span>
+        </div>
+        <div class="option-card" onclick="selectFood('Бургер / Фри')">
+          <div class="emoji">🍔</div>
+          <span>Бургер & Фри</span>
+        </div>
+        <div class="option-card" onclick="selectFood('Сүши / Ази хоол')">
+          <div class="emoji">🍣</div>
+          <span>Сүши & Ази</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goToStep('step-second')">← Буцах</button>
+    </div>
+
+    <!-- 6. Эрдэнэтэд гарч буй кино сонгох (Хэрэв кино сонгосон бол) -->
+    <div class="step" id="step-movie">
+      <h2>Эрдэнэтэд ямар кино үзэх вэ? 🍿</h2>
+      <p style="margin-bottom: 15px; font-size: 0.85rem;">(Өргөө кино театрын сонголтоос жишээлэн оруулав — та нэрсийг өөрчилж болно)</p>
+      <div class="options-grid single">
+        <div class="option-card" onclick="selectMovie('Романтик / Драм кино')">
+          <div class="emoji">💘</div>
+          <span>Романтик / Хайрын кино</span>
+        </div>
+        <div class="option-card" onclick="selectMovie('Инээдмийн / Комеди')">
+          <div class="emoji">😂</div>
+          <span>Инээдмийн кино</span>
+        </div>
+        <div class="option-card" onclick="selectMovie('Анимэйшн / Гэр бүлийн')">
+          <div class="emoji">🧸</div>
+          <span>Хөөрхөн анимэйшн</span>
+        </div>
+        <div class="option-card" onclick="selectMovie('Очоод яг гарч байгааг нь сонгоё')">
+          <div class="emoji">🎟️</div>
+          <span>Очоод яг гарч байгааг нь сонгоё</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goToStep('step-first')">← Буцах</button>
+    </div>
+
+    <!-- 7. Төгсгөл: Хүргэж өгөх үү, таксинд суулгах уу? -->
+    <div class="step" id="step-end">
+      <h2>Болзоогоо дуусгаад... 🌙</h2>
+      <div class="options-grid">
+        <div class="option-card" onclick="finishDate('Гэрт чинь хүргэж өгнө 🚶‍♂️')">
+          <div class="emoji">🏡</div>
+          <span>Гэрт чинь хүргэж өгөх</span>
+        </div>
+        <div class="option-card" onclick="finishDate('Таксинд суулгаж өгнө 🚕')">
+          <div class="emoji">🚕</div>
+          <span>Таксинд суулгаж өгөх</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goToStep('step-second')">← Буцах</button>
+    </div>
+
+    <!-- 8. Амжилттай төлөвлөгдлөө -->
+    <div class="step" id="step-success">
+      <div class="big-heart">🥰</div>
+      <h1>Таны болзоо амжилттай төлөвлөгдлөө!</h1>
+      <p>Тэсэн ядан хүлээж байна шүү 💌</p>
+      
+      <div class="summary-box" id="summaryContent">
+        <!-- JS-ээр автоматаар бөглөгдөнө -->
+      </div>
+
+      <button class="btn" onclick="location.reload()">Дахин төлөвлөх 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // Ар талын зүрхнүүдийг үүсгэх
+    const heartsBg = document.getElementById('heartsBg');
+    const heartSymbols = ['❤', '💕', '💖', '💗', '💓', '🌸'];
+    for (let i = 0; i < 20; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart-bg';
+      heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 20 + 14) + 'px';
+      heart.style.animationDuration = (Math.random() * 6 + 6) + 's';
+      heart.style.animationDelay = (Math.random() * 5) + 's';
+      heartsBg.appendChild(heart);
+    }
+
+    // Өнөөдрийн огноог анхдагчаар оруулах
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dateInput').value = today;
+
+    // Сонголтуудыг хадгалах объект
+    const datePlan = {
+      date: '',
+      time: '',
+      first: '',
+      second: '',
+      food: '',
+      movie: '',
+      end: ''
+    };
+
+    function goToStep(stepId) {
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      document.getElementById(stepId).classList.add('active');
+    }
+
+    function saveDateTime() {
+      const d = document.getElementById('dateInput').value;
+      const t = document.getElementById('timeInput').value;
+      if (!d || !t) {
+        alert('Өдөр болон цагаа сонгоорой 😊');
+        return;
+      }
+      datePlan.date = d;
+      datePlan.time = t;
+      goToStep('step-first');
+    }
+
+    function selectFirst(choice) {
+      datePlan.first = choice;
+      goToStep('step-second');
+    }
+
+    function selectSecond(choice) {
+      datePlan.second = choice;
+      checkNextDetails();
+    }
+
+    // Хоол эсвэл кино сонгосон бол нэмэлт асуулт руу оруулах
+    function checkNextDetails() {
+      const needsFood = (datePlan.first === 'Хоол идэх' || datePlan.second === 'Хоолонд орох') && !datePlan.food;
+      const needsMovie = (datePlan.first === 'Кино үзэх' || datePlan.second === 'Кино үзэх') && !datePlan.movie;
+
+      if (needsFood) {
+        goToStep('step-food');
+      } else if (needsMovie) {
+        goToStep('step-movie');
+      } else {
+        goToStep('step-end');
+      }
+    }
+
+    function selectFood(choice) {
+      datePlan.food = choice;
+      const needsMovie = (datePlan.first === 'Кино үзэх' || datePlan.second === 'Кино үзэх') && !datePlan.movie;
+      if (needsMovie) {
+        goToStep('step-movie');
+      } else {
+        goToStep('step-end');
+      }
+    }
+
+    function selectMovie(choice) {
+      datePlan.movie = choice;
+      goToStep('step-end');
+    }
+
+    function finishDate(choice) {
+      datePlan.end = choice;
+      renderSummary();
+      goToStep('step-success');
+    }
+
+    function renderSummary() {
+      let html = `
+        <div class="summary-item"><span class="summary-label">📅 Хэзээ:</span><span class="summary-value">${datePlan.date} | ${datePlan.time}</span></div>
+        <div class="summary-item"><span class="summary-label">1-рт:</span><span class="summary-value">${datePlan.first}</span></div>
+        <div class="summary-item"><span class="summary-label">2-рт:</span><span class="summary-value">${datePlan.second}</span></div>
+      `;
+      if (datePlan.food) {
+        html += `<div class="summary-item"><span class="summary-label">🍽️ Хоол:</span><span class="summary-value">${datePlan.food}</span></div>`;
+      }
+      if (datePlan.movie) {
+        html += `<div class="summary-item"><span class="summary-label">🎬 Кино:</span><span class="summary-value">${datePlan.movie}</span></div>`;
+      }
+      html += `<div class="summary-item"><span class="summary-label">🌙 Төгсгөлд:</span><span class="summary-value">${datePlan.end}</span></div>`;
+
+      document.getElementById('summaryContent').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
